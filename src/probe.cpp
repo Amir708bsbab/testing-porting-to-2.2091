@@ -171,7 +171,7 @@ void Controller::saveHist(PlayLayer* layer, PlayerObject* player) {
         }
     }
     slot.touchedRings = player->m_touchedRings;
-    player->m_usedRings
+    slot.ringRelatedSet = player->m_usedRings;
     slot.touchedRing = player->m_touchedRing;
     slot.touchedCustomRing = player->m_touchedCustomRing;
     slot.stateRingJump = player->m_stateRingJump;
