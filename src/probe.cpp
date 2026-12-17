@@ -1,4 +1,4 @@
-```cpp
+cpp
 #include "Controller.hpp"
 
 using namespace geode::prelude;
@@ -897,4 +897,3 @@ bool Controller::scanClick(PlayLayer* layer, ClickJob& job) {
 }
 
 }
-``` 
