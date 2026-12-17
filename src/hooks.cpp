@@ -167,17 +167,6 @@ class $modify(FrameWindowsPauseLayer, PauseLayer) {
         PauseLayer::onQuit(sender);
     }
 
-    void onRestart(CCObject* sender) {
-        frame_windows::Controller::get().pauseEnd(PlayLayer::get());
-        PauseLayer::onRestart(sender);
-    }
-
-    void onRestartFull(CCObject* sender) {
-        frame_windows::Controller::get().pauseEnd(PlayLayer::get());
-        PauseLayer::onRestartFull(sender);
-    }
-};
-
 class $modify(FrameWindowsParticleSystem, CCParticleSystem) {
     static void onModify(auto& self) {
         (void)self.setHookPriorityPre("CCParticleSystem::addParticle", Priority::First);
@@ -200,7 +189,6 @@ class $modify(FrameWindowsParticleSystem, CCParticleSystem) {
         CCParticleSystem::resumeSystem();
     }
 };
-
 class $modify(FrameWindowsPlayerObject, PlayerObject) {
     static void onModify(auto& self) {
         (void)self.setHookPriorityPre("PlayerObject::playDeathEffect", Priority::First);
