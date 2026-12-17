@@ -122,7 +122,8 @@ static bool resetActivation(GameObject* object) {
             return false;
     }
 }
-}
+
+} // namespace
 
 class $modify(FrameWindowsPauseLayer, PauseLayer) {
     void customSetup() {
@@ -167,6 +168,12 @@ class $modify(FrameWindowsPauseLayer, PauseLayer) {
         PauseLayer::onQuit(sender);
     }
 
+    void onRestartFull(CCObject* sender) {
+        frame_windows::Controller::get().pauseEnd(PlayLayer::get());
+        PauseLayer::onRestartFull(sender);
+    }
+};
+
 class $modify(FrameWindowsParticleSystem, CCParticleSystem) {
     static void onModify(auto& self) {
         (void)self.setHookPriorityPre("CCParticleSystem::addParticle", Priority::First);
@@ -179,20 +186,12 @@ class $modify(FrameWindowsParticleSystem, CCParticleSystem) {
         return CCParticleSystem::addParticle();
     }
 
-    void onRestartFull(CCObject* sender) {
-        frame_windows::Controller::get().pauseEnd(PlayLayer::get());
-        PauseLayer::onRestartFull(sender);
-    }
-};
-
-class $modify(FrameWindowsPlayerObject, PlayerObject) {
-
-
     void resumeSystem() {
         if (frame_windows::Controller::get().skipEffects()) return;
         CCParticleSystem::resumeSystem();
     }
 };
+
 class $modify(FrameWindowsPlayerObject, PlayerObject) {
     static void onModify(auto& self) {
         (void)self.setHookPriorityPre("PlayerObject::playDeathEffect", Priority::First);
