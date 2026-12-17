@@ -1,4 +1,4 @@
-```cpp
+cpp
 #pragma once
 
 #include <Geode/Geode.hpp>
@@ -342,4 +342,3 @@ struct GroundState {
 };
 
 }
-```
