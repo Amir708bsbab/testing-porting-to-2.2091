@@ -1,3 +1,4 @@
+```cpp
 #include "Controller.hpp"
 
 using namespace geode::prelude;
@@ -537,9 +538,9 @@ bool Controller::playersReady(PlayLayer* layer) const {
 
     const bool grounded =
         player->m_stateOnGround != 0 ||
-        player->m_isOnGround2 ||
-        player->m_isOnGround3 ||
-        player->m_isOnGround4 ||
+        player->m_touchingGround ||
+        player->m_landedSinceFlip ||
+        player->m_wasTouchingGround ||
         player->m_lastGroundObject != nullptr;
     return grounded && std::abs(player->getYVelocity()) < 0.05;
 }
@@ -646,3 +647,4 @@ bool Controller::setupBase(PlayLayer* layer) {
 }
 
 }
+```
