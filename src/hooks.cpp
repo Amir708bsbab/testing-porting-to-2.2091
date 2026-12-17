@@ -179,10 +179,14 @@ class $modify(FrameWindowsParticleSystem, CCParticleSystem) {
         return CCParticleSystem::addParticle();
     }
 
-    void resetSystem() {
-        if (frame_windows::Controller::get().skipEffects()) return;
-        CCParticleSystem::resetSystem();
+    void onRestartFull(CCObject* sender) {
+        frame_windows::Controller::get().pauseEnd(PlayLayer::get());
+        PauseLayer::onRestartFull(sender);
     }
+};
+
+class $modify(FrameWindowsPlayerObject, PlayerObject) {
+
 
     void resumeSystem() {
         if (frame_windows::Controller::get().skipEffects()) return;
