@@ -1,4 +1,4 @@
-```cpp
+cpp
 #include "Controller.hpp"
 
 using namespace geode::prelude;
@@ -680,4 +680,3 @@ class $modify(FrameWindowsPlayLayer, PlayLayer) {
         PlayLayer::onExit();
     }
 };
-```
