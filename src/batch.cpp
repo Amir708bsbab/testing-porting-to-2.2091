@@ -1,4 +1,4 @@
-```cpp
+cpp
 #include "Controller.hpp"
 
 using namespace geode::prelude;
@@ -647,4 +647,3 @@ bool Controller::setupBase(PlayLayer* layer) {
 }
 
 }
-```
