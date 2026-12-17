@@ -545,14 +545,14 @@ class $modify(FrameWindowsPlayLayer, PlayLayer) {
         (void)self.setHookPriorityBeforePre("PlayLayer::destroyPlayer", "absolllute.megahack");
     }
 
-    bool init(GJGameLevel* level, bool useReplay, bool dontCreateObjects) {
+    bool init(GJGameLevel* level, bool dontCreateObjects) {
         auto& controller = frame_windows::Controller::get();
         const bool newSandbox = controller.makingSandbox();
         if (newSandbox) {
             controller.setSandbox(this);
         }
 
-        if (!PlayLayer::init(level, useReplay, dontCreateObjects)) {
+        if (!PlayLayer::init(level, dontCreateObjects)) {
             return false;
         }
 
