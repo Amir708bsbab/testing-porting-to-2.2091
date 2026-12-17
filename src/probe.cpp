@@ -355,7 +355,7 @@ PathState Controller::runPath(
         }
     }
     probe->m_touchedRings = source->touchedRings;
-    probe->m_usedRings
+    probe->m_usedRings = source->ringRelatedSet;
     probe->m_touchedRing = source->touchedRing;
     probe->m_touchedCustomRing = source->touchedCustomRing;
     probe->m_stateRingJump = source->stateRingJump;
