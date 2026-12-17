@@ -34,7 +34,8 @@ PlayLayer* Controller::newBox(PlayLayer* liveLayer) {
 
     m_makingBox = true;
     m_sandbox = nullptr;
-    auto* sandbox = PlayLayer::create(sandboxLvl, false, false);
+    auto* sandbox = PlayLayer::create(sandboxLvl, false);
+
     m_makingBox = false;
     bindLayer(liveLayer);
 
