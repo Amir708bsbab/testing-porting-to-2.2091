@@ -1,4 +1,3 @@
-cpp
 #include "Controller.hpp"
 
 using namespace geode::prelude;
