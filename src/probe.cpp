@@ -171,7 +171,7 @@ void Controller::saveHist(PlayLayer* layer, PlayerObject* player) {
         }
     }
     slot.touchedRings = player->m_touchedRings;
-    slot.ringRelatedSet = player->m_ringRelatedSet;
+    player->m_usedRings
     slot.touchedRing = player->m_touchedRing;
     slot.touchedCustomRing = player->m_touchedCustomRing;
     slot.stateRingJump = player->m_stateRingJump;
@@ -355,7 +355,7 @@ PathState Controller::runPath(
         }
     }
     probe->m_touchedRings = source->touchedRings;
-    probe->m_ringRelatedSet = source->ringRelatedSet;
+    probe->m_usedRings
     probe->m_touchedRing = source->touchedRing;
     probe->m_touchedCustomRing = source->touchedCustomRing;
     probe->m_stateRingJump = source->stateRingJump;
