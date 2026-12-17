@@ -1,4 +1,3 @@
-cpp
 #pragma once
 
 #include <Geode/Geode.hpp>
