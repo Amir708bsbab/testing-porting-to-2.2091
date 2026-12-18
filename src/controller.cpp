@@ -423,20 +423,10 @@ bool Controller::internalReset() const { return m_internalReset; }
 void Controller::pauseStart(PlayLayer* layer) { if (layer && layer == m_level) m_paused = true; }
 void Controller::pauseEnd(PlayLayer* layer) { if (!layer || layer == m_level) m_paused = false; }
 
-// === OPTIMIZED: Throttle scanning to prevent main-thread lag spikes on low-end devices ===
 void Controller::afterUpdate(GJBaseGameLayer* base) {
     if (!base || m_probing || m_batching || !m_level) return;
     if (static_cast<GJBaseGameLayer*>(m_level) != base) return;
-    if (m_platformer || m_resetting || m_phase != Phase::Recording || !m_started || m_attemptDone) return;
-    
-    // Throttle: Only scan every 5 frames to reduce CPU load on Samsung A32
-    static int scanThrottle = 0;
-    if (++scanThrottle < 5) return;
-    scanThrottle = 0;
-
+    if (m_platformer || m_resetting ||
+        m_phase != Phase::Recording || !m_started || m_attemptDone) return;
     scanClicks(m_level);
-}
-
-bool Controller::activeLayer(GJBaseGameLayer* layer) const { return m_level && static_cast<GJBaseGameLayer*>(m_level) == layer; }
-
 }
