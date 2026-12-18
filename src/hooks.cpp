@@ -7,15 +7,12 @@ namespace {
 
 static bool isPortalObject(GameObject* object) {
     if (!object) return false;
-    if (object->m_objectID == 99 || object->m_objectID == 101) {
-        return true;
-    }
+    if (object->m_objectID == 99 || object->m_objectID == 101) return true;
     switch (static_cast<int>(object->m_objectType)) {
         case 4: case 5: case 6: case 16: case 19:
         case 26: case 27: case 33: case 41: case 42:
             return true;
-        default:
-            return false;
+        default: return false;
     }
 }
 
@@ -128,7 +125,7 @@ class $modify(FrameWindowsPauseLayer, PauseLayer) {
         frame_windows::Controller::get().pauseEnd(PlayLayer::get());
         PauseLayer::onRestartFull(sender);
     }
-}; // <-- THIS CLOSING BRACE WAS MISSING IN YOUR FILE
+}; // <-- CRITICAL: This closing brace was missing in your file
 
 class $modify(FrameWindowsParticleSystem, CCParticleSystem) {
     static void onModify(auto& self) {
@@ -142,13 +139,13 @@ class $modify(FrameWindowsParticleSystem, CCParticleSystem) {
         return CCParticleSystem::addParticle();
     }
 
-    void resumeSystem() { // <-- THIS METHOD BELONGS HERE, NOT IN PlayerObject
+    void resumeSystem() { // <-- CRITICAL: This belongs here, not in PlayerObject
         if (frame_windows::Controller::get().skipEffects()) return;
         CCParticleSystem::resumeSystem();
     }
 };
 
-class $modify(FrameWindowsPlayerObject, PlayerObject) { // <-- ONLY ONE DECLARATION OF THIS CLASS
+class $modify(FrameWindowsPlayerObject, PlayerObject) { // <-- CRITICAL: Only ONE declaration of this class
     static void onModify(auto& self) {
         (void)self.setHookPriorityPre("PlayerObject::playDeathEffect", Priority::First);
         (void)self.setHookPriorityPre("PlayerObject::playerDestroyed", Priority::First);
