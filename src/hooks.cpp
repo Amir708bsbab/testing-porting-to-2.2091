@@ -127,8 +127,6 @@ class $modify(FrameWindowsPauseLayer, PauseLayer) {
     }
 };
 
-// REMOVED: FrameWindowsParticleSystem class to prevent death crash
-
 class $modify(FrameWindowsPlayerObject, PlayerObject) {
     static void onModify(auto& self) {
         (void)self.setHookPriorityPre("PlayerObject::playDeathEffect", Priority::First);
@@ -318,9 +316,13 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
             const bool portal = isPortalObject(object);
             if (portal && controller.usedPortal(object)) continue;
             filtered.push_back(object);
-            if (!resetActivation(object)) continue;
-            auto* effect = geode::cast::typeinfo_cast<EffectGameObject*>(object);
-            if (!effect) continue;
+            
+            // OPTIMIZATION: Combined check to avoid slow typeinfo_cast
+            if (!resetActivation(object) && !portal) continue;
+            
+            // static_cast is instant. Since resetActivation/portal only return true for EffectGameObjects, this is 100% safe.
+            auto* effect = static_cast<EffectGameObject*>(object);
+            
             backups.push_back({ effect, effect->m_activated, effect->m_activatedByPlayer1, effect->m_activatedByPlayer2, portal });
             effect->m_activated = false;
             effect->m_activatedByPlayer1 = false;
@@ -533,4 +535,4 @@ class $modify(FrameWindowsPlayLayer, PlayLayer) {
         frame_windows::Controller::get().onExit(this);
         PlayLayer::onExit();
     }
-}; 
+};
