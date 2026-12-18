@@ -7,18 +7,23 @@ namespace frame_windows {
 
 void Controller::startLevel(PlayLayer* layer) {
     if (!layer) return;
+
     if (m_level && m_level != layer) {
         undoClones(m_level);
         showWorld(m_level);
         unmuteAudio();
     }
+
     resetAll();
     m_level = layer;
     loadSfx();
     m_phase = Phase::Recording;
+
     m_platformer = layer->m_level && layer->m_level->isPlatformer();
+
     m_started = false;
     m_clockReady = false;
+
     buildHUD();
 }
 
@@ -406,8 +411,17 @@ void Controller::afterTick(PlayLayer* layer) {
     if (m_levelDone) return;
     if (m_batching) { if (m_scanning) return; stepBatch(layer); return; }
     if (m_platformer) return;
-    moveRings(layer);
-    if (!m_hud && countersOn()) buildHUD();
+
+    // === OPTIMIZATION: HUD BUDGET ===
+    // Only update the UI rings and text counters every 3 frames.
+    // This saves massive CPU on the Samsung A32 without affecting accuracy.
+    static int hudBudget = 0;
+    if (++hudBudget >= 3) {
+        hudBudget = 0;
+        moveRings(layer);
+        if (!m_hud && countersOn()) buildHUD();
+    }
+
     if (m_phase == Phase::Recording && !m_started && layer->m_player1 && layer->isGameplayActive()) { m_started = true; startClock(layer); }
     if (m_phase == Phase::Recording && m_started && !m_attemptDone && !m_probeLayer) setupProbe(layer);
     if (m_phase == Phase::Restarting && m_restartDelay > 0) {
@@ -426,7 +440,10 @@ void Controller::pauseEnd(PlayLayer* layer) { if (!layer || layer == m_level) m_
 void Controller::afterUpdate(GJBaseGameLayer* base) {
     if (!base || m_probing || m_batching || !m_level) return;
     if (static_cast<GJBaseGameLayer*>(m_level) != base) return;
-    if (m_platformer || m_resetting ||
-        m_phase != Phase::Recording || !m_started || m_attemptDone) return;
+    if (m_platformer || m_resetting || m_phase != Phase::Recording || !m_started || m_attemptDone) return;
     scanClicks(m_level);
 }
+
+bool Controller::activeLayer(GJBaseGameLayer* layer) const { return m_level && static_cast<GJBaseGameLayer*>(m_level) == layer; }
+
+} 
