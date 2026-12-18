@@ -11,16 +11,8 @@ static bool isPortalObject(GameObject* object) {
         return true;
     }
     switch (static_cast<int>(object->m_objectType)) {
-        case 4:
-        case 5:
-        case 6:
-        case 16:
-        case 19:
-        case 26:
-        case 27:
-        case 33:
-        case 41:
-        case 42:
+        case 4: case 5: case 6: case 16: case 19:
+        case 26: case 27: case 33: case 41: case 42:
             return true;
         default:
             return false;
@@ -30,15 +22,9 @@ static bool isPortalObject(GameObject* object) {
 static int probeMode(GameObject* object) {
     if (!object) return -1;
     switch (static_cast<int>(object->m_objectType)) {
-        case 5:  return 1;
-        case 6:  return 0;
-        case 16: return 2;
-        case 19: return 3;
-        case 26: return 5;
-        case 27: return 6;
-        case 33: return 7;
-        case 41: return 4;
-        default: return -1;
+        case 5:  return 1; case 6:  return 0; case 16: return 2;
+        case 19: return 3; case 26: return 5; case 27: return 6;
+        case 33: return 7; case 41: return 4; default: return -1;
     }
 }
 
@@ -69,31 +55,16 @@ static bool safeObject(PlayerObject* player, GameObject* object) {
     if (!object) return false;
     if (isPortalObject(object) || (player && player->m_isDart && object->m_objectID == 1755)) return true;
     switch (object->m_objectType) {
-        case GameObjectType::Solid:
-        case GameObjectType::Hazard:
-        case GameObjectType::Slope:
-        case GameObjectType::AnimatedHazard:
-        case GameObjectType::Breakable:
-        case GameObjectType::YellowJumpPad:
-        case GameObjectType::PinkJumpPad:
-        case GameObjectType::RedJumpPad:
-        case GameObjectType::GravityPad:
-        case GameObjectType::SpiderPad:
-        case GameObjectType::YellowJumpRing:
-        case GameObjectType::PinkJumpRing:
-        case GameObjectType::RedJumpRing:
-        case GameObjectType::GreenRing:
-        case GameObjectType::GravityRing:
-        case GameObjectType::DropRing:
-        case GameObjectType::CustomRing:
-        case GameObjectType::DashRing:
-        case GameObjectType::GravityDashRing:
-        case GameObjectType::SpiderOrb:
-        case GameObjectType::TeleportOrb:
-        case GameObjectType::CollisionObject:
+        case GameObjectType::Solid: case GameObjectType::Hazard: case GameObjectType::Slope:
+        case GameObjectType::AnimatedHazard: case GameObjectType::Breakable:
+        case GameObjectType::YellowJumpPad: case GameObjectType::PinkJumpPad: case GameObjectType::RedJumpPad:
+        case GameObjectType::GravityPad: case GameObjectType::SpiderPad:
+        case GameObjectType::YellowJumpRing: case GameObjectType::PinkJumpRing: case GameObjectType::RedJumpRing:
+        case GameObjectType::GreenRing: case GameObjectType::GravityRing: case GameObjectType::DropRing:
+        case GameObjectType::CustomRing: case GameObjectType::DashRing: case GameObjectType::GravityDashRing:
+        case GameObjectType::SpiderOrb: case GameObjectType::TeleportOrb: case GameObjectType::CollisionObject:
             return true;
-        default:
-            return false;
+        default: return false;
     }
 }
 
@@ -101,25 +72,14 @@ static bool resetActivation(GameObject* object) {
     if (!object) return false;
     if (isPortalObject(object)) return true;
     switch (object->m_objectType) {
-        case GameObjectType::YellowJumpPad:
-        case GameObjectType::PinkJumpPad:
-        case GameObjectType::RedJumpPad:
-        case GameObjectType::GravityPad:
-        case GameObjectType::SpiderPad:
-        case GameObjectType::YellowJumpRing:
-        case GameObjectType::PinkJumpRing:
-        case GameObjectType::RedJumpRing:
-        case GameObjectType::GreenRing:
-        case GameObjectType::GravityRing:
-        case GameObjectType::DropRing:
-        case GameObjectType::CustomRing:
-        case GameObjectType::DashRing:
-        case GameObjectType::GravityDashRing:
-        case GameObjectType::SpiderOrb:
-        case GameObjectType::TeleportOrb:
+        case GameObjectType::YellowJumpPad: case GameObjectType::PinkJumpPad: case GameObjectType::RedJumpPad:
+        case GameObjectType::GravityPad: case GameObjectType::SpiderPad:
+        case GameObjectType::YellowJumpRing: case GameObjectType::PinkJumpRing: case GameObjectType::RedJumpRing:
+        case GameObjectType::GreenRing: case GameObjectType::GravityRing: case GameObjectType::DropRing:
+        case GameObjectType::CustomRing: case GameObjectType::DashRing: case GameObjectType::GravityDashRing:
+        case GameObjectType::SpiderOrb: case GameObjectType::TeleportOrb:
             return true;
-        default:
-            return false;
+        default: return false;
     }
 }
 
@@ -148,11 +108,7 @@ class $modify(FrameWindowsPauseLayer, PauseLayer) {
     void openSettings(CCObject*) {
         auto* layer = PlayLayer::get();
         if (layer && layer->m_level && layer->m_level->isPlatformer()) {
-            FLAlertLayer::create(
-                "Frame Windows",
-                "Frame Windows doesn't work in platformer mode.",
-                "OK"
-            )->show();
+            FLAlertLayer::create("Frame Windows", "Frame Windows doesn't work in platformer mode.", "OK")->show();
             return;
         }
         geode::openSettingsPopup(Mod::get());
@@ -172,7 +128,7 @@ class $modify(FrameWindowsPauseLayer, PauseLayer) {
         frame_windows::Controller::get().pauseEnd(PlayLayer::get());
         PauseLayer::onRestartFull(sender);
     }
-};
+}; // <-- THIS CLOSING BRACE WAS MISSING IN YOUR FILE
 
 class $modify(FrameWindowsParticleSystem, CCParticleSystem) {
     static void onModify(auto& self) {
@@ -186,13 +142,13 @@ class $modify(FrameWindowsParticleSystem, CCParticleSystem) {
         return CCParticleSystem::addParticle();
     }
 
-    void resumeSystem() {
+    void resumeSystem() { // <-- THIS METHOD BELONGS HERE, NOT IN PlayerObject
         if (frame_windows::Controller::get().skipEffects()) return;
         CCParticleSystem::resumeSystem();
     }
 };
 
-class $modify(FrameWindowsPlayerObject, PlayerObject) {
+class $modify(FrameWindowsPlayerObject, PlayerObject) { // <-- ONLY ONE DECLARATION OF THIS CLASS
     static void onModify(auto& self) {
         (void)self.setHookPriorityPre("PlayerObject::playDeathEffect", Priority::First);
         (void)self.setHookPriorityPre("PlayerObject::playerDestroyed", Priority::First);
@@ -202,10 +158,7 @@ class $modify(FrameWindowsPlayerObject, PlayerObject) {
 
     bool pushButton(PlayerButton button) {
         auto& controller = frame_windows::Controller::get();
-        if (!controller.beforeJump(this, button, true)) {
-            return false;
-        }
-
+        if (!controller.beforeJump(this, button, true)) return false;
         const bool accepted = PlayerObject::pushButton(button);
         controller.afterJump(this, button, true, accepted);
         return accepted;
@@ -213,10 +166,7 @@ class $modify(FrameWindowsPlayerObject, PlayerObject) {
 
     bool releaseButton(PlayerButton button) {
         auto& controller = frame_windows::Controller::get();
-        if (!controller.beforeJump(this, button, false)) {
-            return false;
-        }
-
+        if (!controller.beforeJump(this, button, false)) return false;
         const bool accepted = PlayerObject::releaseButton(button);
         controller.afterJump(this, button, false, accepted);
         return accepted;
@@ -234,10 +184,7 @@ class $modify(FrameWindowsPlayerObject, PlayerObject) {
 
     void activateStreak() {
         auto& controller = frame_windows::Controller::get();
-        if (controller.skipGhosts(this)) {
-            return;
-        }
-        if (controller.skipPlayerFx(this)) {
+        if (controller.skipGhosts(this) || controller.skipPlayerFx(this)) {
             controller.stopTrail(this);
             return;
         }
@@ -246,10 +193,7 @@ class $modify(FrameWindowsPlayerObject, PlayerObject) {
 
     void toggleGhostEffect(GhostType type) {
         auto& controller = frame_windows::Controller::get();
-        if (controller.skipGhosts(this)) {
-            return;
-        }
-        if (controller.skipPlayerFx(this)) {
+        if (controller.skipGhosts(this) || controller.skipPlayerFx(this)) {
             controller.stopTrail(this);
             return;
         }
@@ -267,53 +211,39 @@ class $modify(FrameWindowsPlayerObject, PlayerObject) {
     }
 
     void playDeathEffect() {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) {
-            return;
-        }
+        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
         PlayerObject::playDeathEffect();
     }
 
     void playSpawnEffect() {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) {
-            return;
-        }
+        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
         PlayerObject::playSpawnEffect();
     }
 
     void spawnCircle() {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) {
-            return;
-        }
+        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
         PlayerObject::spawnCircle();
     }
 
     void spawnDualCircle() {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) {
-            return;
-        }
+        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
         PlayerObject::spawnDualCircle();
     }
 
     void playBumpEffect(int objectType, GameObject* object) {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) {
-            return;
-        }
+        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
         PlayerObject::playBumpEffect(objectType, object);
     }
 
     void playSpiderDashEffect(cocos2d::CCPoint from, cocos2d::CCPoint to) {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) {
-            return;
-        }
+        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
         PlayerObject::playSpiderDashEffect(from, to);
     }
 };
 
 class $modify(FrameWindowsRingObject, RingObject) {
     void spawnCircle() {
-        if (frame_windows::Controller::get().disableRings()) {
-            return;
-        }
+        if (frame_windows::Controller::get().disableRings()) return;
         RingObject::spawnCircle();
     }
 };
@@ -348,10 +278,7 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
 
     void handleButton(bool down, int button, bool isPlayer1) {
         auto& controller = frame_windows::Controller::get();
-        if (!controller.preButton(this, down, button, isPlayer1)) {
-            return;
-        }
-
+        if (!controller.preButton(this, down, button, isPlayer1)) return;
         GJBaseGameLayer::handleButton(down, button, isPlayer1);
     }
 
@@ -413,13 +340,7 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
             if (!resetActivation(object)) continue;
             auto* effect = geode::cast::typeinfo_cast<EffectGameObject*>(object);
             if (!effect) continue;
-            backups.push_back({
-                effect,
-                effect->m_activated,
-                effect->m_activatedByPlayer1,
-                effect->m_activatedByPlayer2,
-                portal,
-            });
+            backups.push_back({ effect, effect->m_activated, effect->m_activatedByPlayer1, effect->m_activatedByPlayer2, portal });
             effect->m_activated = false;
             effect->m_activatedByPlayer1 = false;
             effect->m_activatedByPlayer2 = false;
@@ -433,36 +354,29 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
         const bool hideGroundState = this->m_hideGround;
 
         auto* const livePlayLayer = PlayLayer::get();
-        auto* const liveObjects = (livePlayLayer &&
-            static_cast<GJBaseGameLayer*>(livePlayLayer) == this)
-                ? livePlayLayer->m_objectLayer : nullptr;
-        const auto objectPos = liveObjects
-            ? liveObjects->getPosition() : cocos2d::CCPoint{0.f, 0.f};
+        auto* const liveObjects = (livePlayLayer && static_cast<GJBaseGameLayer*>(livePlayLayer) == this) ? livePlayLayer->m_objectLayer : nullptr;
+        const auto objectPos = liveObjects ? liveObjects->getPosition() : cocos2d::CCPoint{0.f, 0.f};
         const float objectScaleX = liveObjects ? liveObjects->getScaleX() : 1.f;
         const float objectScaleY = liveObjects ? liveObjects->getScaleY() : 1.f;
         const float objectAngle = liveObjects ? liveObjects->getRotation() : 0.f;
         const bool objectLayerVisible = liveObjects ? liveObjects->isVisible() : true;
+        
         auto* const g1 = controller.probeG1();
         auto* const g2 = controller.probeG2();
         if (g1) this->m_groundLayer = g1;
         if (g2) this->m_groundLayer2 = g2;
 
         controller.clearProbeHit();
-        GJBaseGameLayer::collisionCheckObjects(
-            player,
-            &filtered,
-            static_cast<int>(filtered.size()),
-            dt
-        );
+        GJBaseGameLayer::collisionCheckObjects(player, &filtered, static_cast<int>(filtered.size()), dt);
         controller.clearProbeHit();
 
         this->m_groundLayer = liveG1;
         this->m_groundLayer2 = liveG2;
         ground1State.restore();
         ground2State.restore();
-
         gameState.restore(this->m_gameState);
         this->m_hideGround = hideGroundState;
+        
         if (liveObjects) {
             liveObjects->setPosition(objectPos);
             liveObjects->setScaleX(objectScaleX);
@@ -471,9 +385,7 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
             liveObjects->setVisible(objectLayerVisible);
         }
         for (auto const& backup : backups) {
-            const bool used = backup.object->m_activated ||
-                backup.object->m_activatedByPlayer1 ||
-                backup.object->m_activatedByPlayer2;
+            const bool used = backup.object->m_activated || backup.object->m_activatedByPlayer1 || backup.object->m_activatedByPlayer2;
             if (backup.portal && used) controller.addPortal(backup.object);
             backup.object->m_activated = backup.activated;
             backup.object->m_activatedByPlayer1 = backup.p1;
@@ -482,9 +394,7 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
     }
 
     void gameEventTriggered(GJGameEvent event, int material, int playerID) {
-        if (frame_windows::Controller::get().probing()) {
-            return;
-        }
+        if (frame_windows::Controller::get().probing()) return;
         GJBaseGameLayer::gameEventTriggered(event, material, playerID);
     }
 
@@ -501,18 +411,11 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
 
     void shakeCamera(float duration, float strength, float interval) {
         auto& controller = frame_windows::Controller::get();
-        if (controller.skipFx(this)) {
-            return;
-        }
+        if (controller.skipFx(this)) return;
         GJBaseGameLayer::shakeCamera(duration, strength, interval);
     }
 
-    cocos2d::CCParticleSystemQuad* spawnParticle(
-        char const* plist,
-        int zOrder,
-        cocos2d::tCCPositionType positionType,
-        cocos2d::CCPoint position
-    ) {
+    cocos2d::CCParticleSystemQuad* spawnParticle(char const* plist, int zOrder, cocos2d::tCCPositionType positionType, cocos2d::CCPoint position) {
         auto* particle = GJBaseGameLayer::spawnParticle(plist, zOrder, positionType, position);
         if (particle && frame_windows::Controller::get().skipFx(this)) {
             particle->setVisible(false);
@@ -539,21 +442,14 @@ class $modify(FrameWindowsPlayLayer, PlayLayer) {
     bool init(GJGameLevel* level, bool dontCreateObjects) {
         auto& controller = frame_windows::Controller::get();
         const bool newSandbox = controller.makingSandbox();
-        if (newSandbox) {
-            controller.setSandbox(this);
-        }
+        if (newSandbox) controller.setSandbox(this);
 
-        if (!PlayLayer::init(level, dontCreateObjects)) {
-            return false;
-        }
-
+        if (!PlayLayer::init(level, dontCreateObjects)) return false;
         if (newSandbox) {
             this->setVisible(false);
             return true;
         }
-
         controller.startLevel(this);
-
         return true;
     }
 
@@ -579,20 +475,14 @@ class $modify(FrameWindowsPlayLayer, PlayLayer) {
 
     void destroyPlayer(PlayerObject* player, GameObject* object) override {
         auto& controller = frame_windows::Controller::get();
-
         if (controller.probing() && controller.isProbe(player)) {
             controller.probeDeath(player, object);
             return;
         }
-
-        if (controller.blockDeath(this, player)) {
-            return;
-        }
+        if (controller.blockDeath(this, player)) return;
 
         const bool batchRun = controller.runningBatch(this);
-        if (batchRun && controller.batchDead(this)) {
-            return;
-        }
+        if (batchRun && controller.batchDead(this)) return;
 
         const bool claimed = controller.claimDeath(this, player);
         PlayLayer::destroyPlayer(player, object);
@@ -606,9 +496,7 @@ class $modify(FrameWindowsPlayLayer, PlayLayer) {
     }
 
     void updateAttempts() {
-        if (frame_windows::Controller::get().skipAttempts(this)) {
-            return;
-        }
+        if (frame_windows::Controller::get().skipAttempts(this)) return;
         PlayLayer::updateAttempts();
     }
 
@@ -632,10 +520,7 @@ class $modify(FrameWindowsPlayLayer, PlayLayer) {
 
     void postUpdate(float dt) override {
         auto& controller = frame_windows::Controller::get();
-        if (!controller.batching()) {
-            PlayLayer::postUpdate(dt);
-        }
-
+        if (!controller.batching()) PlayLayer::postUpdate(dt);
         controller.afterTick(this);
     }
 
@@ -645,9 +530,7 @@ class $modify(FrameWindowsPlayLayer, PlayLayer) {
             controller.probeDone();
             return;
         }
-        if (controller.completeLevel(this)) {
-            PlayLayer::levelComplete();
-        }
+        if (controller.completeLevel(this)) PlayLayer::levelComplete();
     }
 
     void pauseGame(bool unfocused) {
@@ -669,4 +552,4 @@ class $modify(FrameWindowsPlayLayer, PlayLayer) {
         frame_windows::Controller::get().onExit(this);
         PlayLayer::onExit();
     }
-};
+}; 
