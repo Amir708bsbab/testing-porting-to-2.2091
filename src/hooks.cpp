@@ -125,7 +125,7 @@ class $modify(FrameWindowsPauseLayer, PauseLayer) {
         frame_windows::Controller::get().pauseEnd(PlayLayer::get());
         PauseLayer::onRestartFull(sender);
     }
-}; // <-- CRITICAL: This closing brace was missing in your file
+}; // <-- THIS WAS MISSING
 
 class $modify(FrameWindowsParticleSystem, CCParticleSystem) {
     static void onModify(auto& self) {
@@ -139,13 +139,13 @@ class $modify(FrameWindowsParticleSystem, CCParticleSystem) {
         return CCParticleSystem::addParticle();
     }
 
-    void resumeSystem() { // <-- CRITICAL: This belongs here, not in PlayerObject
+    void resumeSystem() { // <-- THIS BELONGS HERE
         if (frame_windows::Controller::get().skipEffects()) return;
         CCParticleSystem::resumeSystem();
     }
 };
 
-class $modify(FrameWindowsPlayerObject, PlayerObject) { // <-- CRITICAL: Only ONE declaration of this class
+class $modify(FrameWindowsPlayerObject, PlayerObject) { // <-- ONLY ONE OF THESE
     static void onModify(auto& self) {
         (void)self.setHookPriorityPre("PlayerObject::playDeathEffect", Priority::First);
         (void)self.setHookPriorityPre("PlayerObject::playerDestroyed", Priority::First);
