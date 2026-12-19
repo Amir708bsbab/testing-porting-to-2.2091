@@ -1,54 +1,29 @@
 {
   "geode": "6.1.0",
-  "gd": {
-    "win": "2.2091",
-    "android": "2.2091"
-  },
+  "gd": { "win": "2.2091", "android": "2.2091" },
   "id": "lasokar.frame-windows",
   "name": "Frame Windows",
   "version": "1.0.0",
   "developer": "lasokar",
   "description": "Measures frame windows in real time.",
-  "dependencies": [
-    {
-      "id": "geode.node-ids",
-      "version": ">=1.15.0",
-      "importance": "required"
-    }
-  ],
+  "dependencies": {
+    "geode.node-ids": ">=1.15.0"
+  },
   "settings": {
     "maximum-window-frames": {
       "name": "Maximum Window Frames",
-      "description": "Largest frame window the mod will measure. Lower = less CPU per click.",
+      "description": "Largest frame window the mod will measure.",
       "type": "list",
       "values": ["12", "17", "30", "60", "120", "240"],
       "default": "240"
     },
-    "show-counters": {
-      "name": "Show Counters",
-      "description": "Show the frame-window counter HUD (1-5, 6-10, ...).",
-      "type": "bool",
-      "default": true
-    },
-    "show-rings": {
-      "name": "Show Rings",
-      "description": "Draw the colored ring markers for measured windows.",
-      "type": "bool",
-      "default": true
-    },
-    "ding-sounds": {
-      "name": "Ding Sounds",
-      "description": "Play a ding when a window is measured.",
-      "type": "bool",
-      "default": true
-    },
+    "show-counters": { "name": "Show Counters", "description": "Show the counter HUD.", "type": "bool", "default": true },
+    "show-rings":    { "name": "Show Rings",    "description": "Draw ring markers.",      "type": "bool", "default": true },
+    "ding-sounds":   { "name": "Ding Sounds",   "description": "Ding on measured window.","type": "bool", "default": true },
     "budget": {
       "name": "Scan Budget (microseconds)",
       "description": "Max CPU time per frame for scanning. 3000 = 3ms. Lower = less lag, slower results.",
-      "type": "int",
-      "default": 3000,
-      "min": 300,
-      "max": 16000
+      "type": "int", "default": 3000, "min": 300, "max": 16000
     }
   }
 }
