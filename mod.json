@@ -9,7 +9,39 @@
   "version": "1.0.0",
   "developer": "lasokar",
   "description": "Measures frame windows in real time.",
+  "dependencies": [
+    {
+      "id": "geode.node-ids",
+      "version": ">=1.15.0",
+      "importance": "required"
+    }
+  ],
   "settings": {
+    "maximum-window-frames": {
+      "name": "Maximum Window Frames",
+      "description": "Largest frame window the mod will measure. Lower = less CPU per click.",
+      "type": "list",
+      "values": ["12", "17", "30", "60", "120", "240"],
+      "default": "240"
+    },
+    "show-counters": {
+      "name": "Show Counters",
+      "description": "Show the frame-window counter HUD (1-5, 6-10, ...).",
+      "type": "bool",
+      "default": true
+    },
+    "show-rings": {
+      "name": "Show Rings",
+      "description": "Draw the colored ring markers for measured windows.",
+      "type": "bool",
+      "default": true
+    },
+    "ding-sounds": {
+      "name": "Ding Sounds",
+      "description": "Play a ding when a window is measured.",
+      "type": "bool",
+      "default": true
+    },
     "budget": {
       "name": "Scan Budget (microseconds)",
       "description": "Max CPU time per frame for scanning. 3000 = 3ms. Lower = less lag, slower results.",
