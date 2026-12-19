@@ -4,7 +4,7 @@
   "id": "lasokar.frame-windows",
   "name": "Frame Windows",
   "version": "1.0.0",
-  "developer": "lasokar",
+  "developer": "c00lkidd0",
   "description": "Measures frame windows in real time.",
   "dependencies": {
     "geode.node-ids": ">=1.15.0"
@@ -18,12 +18,15 @@
       "default": "240"
     },
     "show-counters": { "name": "Show Counters", "description": "Show the counter HUD.", "type": "bool", "default": true },
-    "show-rings":    { "name": "Show Rings",    "description": "Draw ring markers.",      "type": "bool", "default": true },
-    "ding-sounds":   { "name": "Ding Sounds",   "description": "Ding on measured window.","type": "bool", "default": true },
+    "show-rings": { "name": "Show Rings", "description": "Draw ring markers.", "type": "bool", "default": true },
+    "ding-sounds": { "name": "Ding Sounds", "description": "Ding on measured window.", "type": "bool", "default": true },
     "budget": {
       "name": "Scan Budget (microseconds)",
       "description": "Max CPU time per frame for scanning. 3000 = 3ms. Lower = less lag, slower results.",
-      "type": "int", "default": 3000, "min": 300, "max": 16000
+      "type": "int",
+      "default": 3000,
+      "min": 300,
+      "max": 16000
     }
   }
 }
