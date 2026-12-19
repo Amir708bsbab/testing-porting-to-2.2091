@@ -265,7 +265,7 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
         GJBaseGameLayer::update(dt);
         
         // === BUDGET LOGIC ===
-        // Skips every other frame of the heavy probe simulation to prevent A32 freeze.
+        // Keeps the cool "manual counting" lower frame rate look while saving your A32 CPU.
         static int probeBudget = 0;
         if (frame_windows::Controller::get().probing()) {
             if (++probeBudget % 2 != 0) return; 
@@ -282,11 +282,10 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
     int checkCollisions(PlayerObject* player, float dt, bool ignoreDamage) {
         auto& controller = frame_windows::Controller::get();
         const int result = GJBaseGameLayer::checkCollisions(player, dt, ignoreDamage);
-        if (!controller.probing()) {
-            auto* layer = PlayLayer::get();
-            if (layer && static_cast<GJBaseGameLayer*>(layer) == this) {
-                controller.saveHist(layer, player);
-            }
+        
+        // OPTIMIZATION: activeLayer is instant. PlayLayer::get() is slow.
+        if (!controller.probing() && controller.activeLayer(this)) {
+            controller.saveHist(static_cast<PlayLayer*>(this), player);
         }
         return result;
     }
@@ -325,8 +324,11 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
             if (portal && controller.usedPortal(object)) continue;
             filtered.push_back(object);
             if (!resetActivation(object)) continue;
-            auto* effect = geode::cast::typeinfo_cast<EffectGameObject*>(object);
-            if (!effect) continue;
+            
+            // MASSIVE OPTIMIZATION: static_cast is instant. typeinfo_cast melts mobile CPUs.
+            // Since resetActivation only returns true for EffectGameObjects/Portals, this is 100% safe.
+            auto* effect = static_cast<EffectGameObject*>(object);
+            
             backups.push_back({ effect, effect->m_activated, effect->m_activatedByPlayer1, effect->m_activatedByPlayer2, portal });
             effect->m_activated = false;
             effect->m_activatedByPlayer1 = false;
