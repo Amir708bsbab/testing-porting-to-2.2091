@@ -186,10 +186,14 @@ void Controller::onReset(PlayLayer* layer, bool internal) {
 void Controller::afterTick(PlayLayer* layer) {
     if (layer != m_level) return; if (m_levelDone) return; if (m_batching) { if (m_scanning) return; stepBatch(layer); return; } if (m_platformer) return;
     
-    // === OPTIMIZATION: HUD BUDGET ===
-    // Keeps the "manual counting" look while saving massive CPU on the A32.
+    // === HUD BUDGET ===
+    // Only update the UI rings and text counters every 3 frames.
     static int hudBudget = 0;
-    if (++hudBudget >= 3) { hudBudget = 0; moveRings(layer); if (!m_hud && countersOn()) buildHUD(); }
+    if (++hudBudget >= 3) {
+        hudBudget = 0;
+        moveRings(layer);
+        if (!m_hud && countersOn()) buildHUD();
+    }
 
     if (m_phase == Phase::Recording && !m_started && layer->m_player1 && layer->isGameplayActive()) { m_started = true; startClock(layer); }
     if (m_phase == Phase::Recording && m_started && !m_attemptDone && !m_probeLayer) setupProbe(layer);
@@ -210,4 +214,7 @@ void Controller::afterUpdate(GJBaseGameLayer* base) {
 
 bool Controller::activeLayer(GJBaseGameLayer* layer) const { return m_level && static_cast<GJBaseGameLayer*>(m_level) == layer; }
 
-}
+// Note: saveHist is in probe.cpp in some versions, but if it's here, ensure it uses static_cast<RingObject*>
+// If saveHist is in probe.cpp, apply the static_cast optimization there.
+
+} 
