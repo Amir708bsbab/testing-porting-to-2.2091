@@ -111,20 +111,9 @@ class $modify(FrameWindowsPauseLayer, PauseLayer) {
         geode::openSettingsPopup(Mod::get());
     }
 
-    void onResume(CCObject* sender) {
-        frame_windows::Controller::get().pauseEnd(PlayLayer::get());
-        PauseLayer::onResume(sender);
-    }
-
-    void onQuit(CCObject* sender) {
-        frame_windows::Controller::get().pauseEnd(PlayLayer::get());
-        PauseLayer::onQuit(sender);
-    }
-
-    void onRestartFull(CCObject* sender) {
-        frame_windows::Controller::get().pauseEnd(PlayLayer::get());
-        PauseLayer::onRestartFull(sender);
-    }
+    void onResume(CCObject* sender) { frame_windows::Controller::get().pauseEnd(PlayLayer::get()); PauseLayer::onResume(sender); }
+    void onQuit(CCObject* sender) { frame_windows::Controller::get().pauseEnd(PlayLayer::get()); PauseLayer::onQuit(sender); }
+    void onRestartFull(CCObject* sender) { frame_windows::Controller::get().pauseEnd(PlayLayer::get()); PauseLayer::onRestartFull(sender); }
 };
 
 class $modify(FrameWindowsPlayerObject, PlayerObject) {
@@ -151,80 +140,21 @@ class $modify(FrameWindowsPlayerObject, PlayerObject) {
         return accepted;
     }
 
-    void ringJump(RingObject* object, bool skipCheck) {
-        PlayerObject::ringJump(object, skipCheck);
-        frame_windows::Controller::get().jumpActive(this, object);
-    }
-
-    void incrementJumps() {
-        frame_windows::Controller::get().jumpActive(this, nullptr);
-        PlayerObject::incrementJumps();
-    }
-
-    void activateStreak() {
-        auto& controller = frame_windows::Controller::get();
-        if (controller.skipGhosts(this) || controller.skipPlayerFx(this)) {
-            controller.stopTrail(this);
-            return;
-        }
-        PlayerObject::activateStreak();
-    }
-
-    void toggleGhostEffect(GhostType type) {
-        auto& controller = frame_windows::Controller::get();
-        if (controller.skipGhosts(this) || controller.skipPlayerFx(this)) {
-            controller.stopTrail(this);
-            return;
-        }
-        PlayerObject::toggleGhostEffect(type);
-    }
-
-    void playerDestroyed(bool p0) {
-        auto& controller = frame_windows::Controller::get();
-        if (controller.probing() && controller.isProbe(this)) {
-            controller.clearProbeHit();
-            m_isDead = false;
-            return;
-        }
-        PlayerObject::playerDestroyed(p0);
-    }
-
-    void playDeathEffect() {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
-        PlayerObject::playDeathEffect();
-    }
-
-    void playSpawnEffect() {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
-        PlayerObject::playSpawnEffect();
-    }
-
-    void spawnCircle() {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
-        PlayerObject::spawnCircle();
-    }
-
-    void spawnDualCircle() {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
-        PlayerObject::spawnDualCircle();
-    }
-
-    void playBumpEffect(int objectType, GameObject* object) {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
-        PlayerObject::playBumpEffect(objectType, object);
-    }
-
-    void playSpiderDashEffect(cocos2d::CCPoint from, cocos2d::CCPoint to) {
-        if (frame_windows::Controller::get().skipPlayerFx(this)) return;
-        PlayerObject::playSpiderDashEffect(from, to);
-    }
+    void ringJump(RingObject* object, bool skipCheck) { PlayerObject::ringJump(object, skipCheck); frame_windows::Controller::get().jumpActive(this, object); }
+    void incrementJumps() { frame_windows::Controller::get().jumpActive(this, nullptr); PlayerObject::incrementJumps(); }
+    void activateStreak() { auto& controller = frame_windows::Controller::get(); if (controller.skipGhosts(this) || controller.skipPlayerFx(this)) { controller.stopTrail(this); return; } PlayerObject::activateStreak(); }
+    void toggleGhostEffect(GhostType type) { auto& controller = frame_windows::Controller::get(); if (controller.skipGhosts(this) || controller.skipPlayerFx(this)) { controller.stopTrail(this); return; } PlayerObject::toggleGhostEffect(type); }
+    void playerDestroyed(bool p0) { auto& controller = frame_windows::Controller::get(); if (controller.probing() && controller.isProbe(this)) { controller.clearProbeHit(); m_isDead = false; return; } PlayerObject::playerDestroyed(p0); }
+    void playDeathEffect() { if (frame_windows::Controller::get().skipPlayerFx(this)) return; PlayerObject::playDeathEffect(); }
+    void playSpawnEffect() { if (frame_windows::Controller::get().skipPlayerFx(this)) return; PlayerObject::playSpawnEffect(); }
+    void spawnCircle() { if (frame_windows::Controller::get().skipPlayerFx(this)) return; PlayerObject::spawnCircle(); }
+    void spawnDualCircle() { if (frame_windows::Controller::get().skipPlayerFx(this)) return; PlayerObject::spawnDualCircle(); }
+    void playBumpEffect(int objectType, GameObject* object) { if (frame_windows::Controller::get().skipPlayerFx(this)) return; PlayerObject::playBumpEffect(objectType, object); }
+    void playSpiderDashEffect(cocos2d::CCPoint from, cocos2d::CCPoint to) { if (frame_windows::Controller::get().skipPlayerFx(this)) return; PlayerObject::playSpiderDashEffect(from, to); }
 };
 
 class $modify(FrameWindowsRingObject, RingObject) {
-    void spawnCircle() {
-        if (frame_windows::Controller::get().disableRings()) return;
-        RingObject::spawnCircle();
-    }
+    void spawnCircle() { if (frame_windows::Controller::get().disableRings()) return; RingObject::spawnCircle(); }
 };
 
 class $modify(FrameWindowsGroundLayer, GJGroundLayer) {
@@ -233,27 +163,13 @@ class $modify(FrameWindowsGroundLayer, GJGroundLayer) {
         (void)self.setHookPriorityPre("GJGroundLayer::fadeInGround", Priority::First);
         (void)self.setHookPriorityPre("GJGroundLayer::fadeOutGround", Priority::First);
     }
-
-    void showGround() {
-        if (frame_windows::Controller::get().hideGround(this)) return;
-        GJGroundLayer::showGround();
-    }
-
-    void fadeInGround(float duration) {
-        if (frame_windows::Controller::get().hideGround(this)) return;
-        GJGroundLayer::fadeInGround(duration);
-    }
-
-    void fadeOutGround(float duration) {
-        if (frame_windows::Controller::get().hideGround(this)) return;
-        GJGroundLayer::fadeOutGround(duration);
-    }
+    void showGround() { if (frame_windows::Controller::get().hideGround(this)) return; GJGroundLayer::showGround(); }
+    void fadeInGround(float duration) { if (frame_windows::Controller::get().hideGround(this)) return; GJGroundLayer::fadeInGround(duration); }
+    void fadeOutGround(float duration) { if (frame_windows::Controller::get().hideGround(this)) return; GJGroundLayer::fadeOutGround(duration); }
 };
 
 class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
-    static void onModify(auto& self) {
-        (void)self.setHookPriorityPre("GJBaseGameLayer::updateDebugDraw", Priority::First);
-    }
+    static void onModify(auto& self) { (void)self.setHookPriorityPre("GJBaseGameLayer::updateDebugDraw", Priority::First); }
 
     void handleButton(bool down, int button, bool isPlayer1) {
         auto& controller = frame_windows::Controller::get();
@@ -264,8 +180,8 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
     void update(float dt) override {
         GJBaseGameLayer::update(dt);
         
-        // === BUDGET LOGIC ===
-        // Keeps the cool "manual counting" lower frame rate look while saving your A32 CPU.
+        // === PROBE BUDGET ===
+        // Skips every other frame of the heavy probe simulation to prevent A32 freeze.
         static int probeBudget = 0;
         if (frame_windows::Controller::get().probing()) {
             if (++probeBudget % 2 != 0) return; 
@@ -274,10 +190,7 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
         frame_windows::Controller::get().afterUpdate(this);
     }
 
-    void updateDebugDraw() override {
-        if (frame_windows::Controller::get().probing()) return;
-        GJBaseGameLayer::updateDebugDraw();
-    }
+    void updateDebugDraw() override { if (frame_windows::Controller::get().probing()) return; GJBaseGameLayer::updateDebugDraw(); }
 
     int checkCollisions(PlayerObject* player, float dt, bool ignoreDamage) {
         auto& controller = frame_windows::Controller::get();
@@ -329,7 +242,6 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
             if (!resetActivation(object)) continue;
             
             // MASSIVE OPTIMIZATION: static_cast is instant. typeinfo_cast melts mobile CPUs.
-            // Since resetActivation only returns true for EffectGameObjects/Portals, this is 100% safe.
             auto* effect = static_cast<EffectGameObject*>(object);
             
             backups.push_back({ effect, effect->m_activated, effect->m_activatedByPlayer1, effect->m_activatedByPlayer2, portal });
@@ -385,43 +297,16 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
         }
     }
 
-    void gameEventTriggered(GJGameEvent event, int material, int playerID) {
-        if (frame_windows::Controller::get().probing()) return;
-        GJBaseGameLayer::gameEventTriggered(event, material, playerID);
-    }
-
-    void playExitDualEffect(PlayerObject* player) {
-        auto& controller = frame_windows::Controller::get();
-        if (controller.probing() && controller.isProbe(player)) return;
-        GJBaseGameLayer::playExitDualEffect(player);
-    }
-
-    void lightningFlash(CCPoint from, CCPoint to, ccColor3B color, float lineWidth, float duration, int displacement, bool flash, float opacity) {
-        if (frame_windows::Controller::get().probing()) return;
-        GJBaseGameLayer::lightningFlash(from, to, color, lineWidth, duration, displacement, flash, opacity);
-    }
-
-    void shakeCamera(float duration, float strength, float interval) {
-        auto& controller = frame_windows::Controller::get();
-        if (controller.skipFx(this)) return;
-        GJBaseGameLayer::shakeCamera(duration, strength, interval);
-    }
-
+    void gameEventTriggered(GJGameEvent event, int material, int playerID) { if (frame_windows::Controller::get().probing()) return; GJBaseGameLayer::gameEventTriggered(event, material, playerID); }
+    void playExitDualEffect(PlayerObject* player) { auto& controller = frame_windows::Controller::get(); if (controller.probing() && controller.isProbe(player)) return; GJBaseGameLayer::playExitDualEffect(player); }
+    void lightningFlash(CCPoint from, CCPoint to, ccColor3B color, float lineWidth, float duration, int displacement, bool flash, float opacity) { if (frame_windows::Controller::get().probing()) return; GJBaseGameLayer::lightningFlash(from, to, color, lineWidth, duration, displacement, flash, opacity); }
+    void shakeCamera(float duration, float strength, float interval) { auto& controller = frame_windows::Controller::get(); if (controller.skipFx(this)) return; GJBaseGameLayer::shakeCamera(duration, strength, interval); }
     cocos2d::CCParticleSystemQuad* spawnParticle(char const* plist, int zOrder, cocos2d::tCCPositionType positionType, cocos2d::CCPoint position) {
         auto* particle = GJBaseGameLayer::spawnParticle(plist, zOrder, positionType, position);
-        if (particle && frame_windows::Controller::get().skipFx(this)) {
-            particle->setVisible(false);
-            particle->stopSystem();
-        }
+        if (particle && frame_windows::Controller::get().skipFx(this)) { particle->setVisible(false); particle->stopSystem(); }
         return particle;
     }
-
-    void processCommands(float dt, bool isHalfTick, bool isLastTick) {
-        auto& controller = frame_windows::Controller::get();
-        controller.preCommands(this);
-        GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick);
-        controller.postCommands(this, dt);
-    }
+    void processCommands(float dt, bool isHalfTick, bool isLastTick) { auto& controller = frame_windows::Controller::get(); controller.preCommands(this); GJBaseGameLayer::processCommands(dt, isHalfTick, isLastTick); controller.postCommands(this, dt); }
 };
 
 class $modify(FrameWindowsPlayLayer, PlayLayer) {
@@ -435,113 +320,36 @@ class $modify(FrameWindowsPlayLayer, PlayLayer) {
         auto& controller = frame_windows::Controller::get();
         const bool newSandbox = controller.makingSandbox();
         if (newSandbox) controller.setSandbox(this);
-
         if (!PlayLayer::init(level, dontCreateObjects)) return false;
-        if (newSandbox) {
-            this->setVisible(false);
-            return true;
-        }
+        if (newSandbox) { this->setVisible(false); return true; }
         controller.startLevel(this);
         return true;
     }
 
-    void playGravityEffect(bool flip) override {
-        if (frame_windows::Controller::get().probing()) return;
-        PlayLayer::playGravityEffect(flip);
-    }
-
-    void toggleGroundVisibility(bool visible) override {
-        if (frame_windows::Controller::get().probing()) return;
-        PlayLayer::toggleGroundVisibility(visible);
-    }
-
-    void spawnCircle() {
-        if (frame_windows::Controller::get().probing()) return;
-        PlayLayer::spawnCircle();
-    }
-
-    void playEndAnimationToPos(CCPoint position) {
-        if (frame_windows::Controller::get().probing()) return;
-        PlayLayer::playEndAnimationToPos(position);
-    }
-
+    void playGravityEffect(bool flip) override { if (frame_windows::Controller::get().probing()) return; PlayLayer::playGravityEffect(flip); }
+    void toggleGroundVisibility(bool visible) override { if (frame_windows::Controller::get().probing()) return; PlayLayer::toggleGroundVisibility(visible); }
+    void spawnCircle() { if (frame_windows::Controller::get().probing()) return; PlayLayer::spawnCircle(); }
+    void playEndAnimationToPos(CCPoint position) { if (frame_windows::Controller::get().probing()) return; PlayLayer::playEndAnimationToPos(position); }
     void destroyPlayer(PlayerObject* player, GameObject* object) override {
         auto& controller = frame_windows::Controller::get();
-        if (controller.probing() && controller.isProbe(player)) {
-            controller.probeDeath(player, object);
-            return;
-        }
+        if (controller.probing() && controller.isProbe(player)) { controller.probeDeath(player, object); return; }
         if (controller.blockDeath(this, player)) return;
-
         const bool batchRun = controller.runningBatch(this);
         if (batchRun && controller.batchDead(this)) return;
-
         const bool claimed = controller.claimDeath(this, player);
         PlayLayer::destroyPlayer(player, object);
         if (claimed && controller.confirmDeath(this, player)) {
-            if (batchRun && (controller.isClone(player) || controller.isSandbox(this))) {
-                controller.markDeath(this, object);
-            } else {
-                controller.handleDeath(this, object);
-            }
+            if (batchRun && (controller.isClone(player) || controller.isSandbox(this))) controller.markDeath(this, object);
+            else controller.handleDeath(this, object);
         }
     }
-
-    void updateAttempts() {
-        if (frame_windows::Controller::get().skipAttempts(this)) return;
-        PlayLayer::updateAttempts();
-    }
-
-    void resetLevel() override {
-        auto& controller = frame_windows::Controller::get();
-        if (controller.probing()) return;
-        const bool internal = controller.internalReset();
-        controller.beforeReset(this);
-        PlayLayer::resetLevel();
-        controller.onReset(this, internal);
-    }
-
-    void resetLevelFromStart() {
-        auto& controller = frame_windows::Controller::get();
-        if (controller.probing()) return;
-        const bool internal = controller.internalReset();
-        controller.beforeReset(this);
-        PlayLayer::resetLevelFromStart();
-        controller.onReset(this, internal);
-    }
-
-    void postUpdate(float dt) override {
-        auto& controller = frame_windows::Controller::get();
-        if (!controller.batching()) PlayLayer::postUpdate(dt);
-        controller.afterTick(this);
-    }
-
-    void levelComplete() {
-        auto& controller = frame_windows::Controller::get();
-        if (controller.probing()) {
-            controller.probeDone();
-            return;
-        }
-        if (controller.completeLevel(this)) PlayLayer::levelComplete();
-    }
-
-    void pauseGame(bool unfocused) {
-        frame_windows::Controller::get().pauseStart(this);
-        PlayLayer::pauseGame(unfocused);
-    }
-
-    void resume() {
-        frame_windows::Controller::get().pauseEnd(this);
-        PlayLayer::resume();
-    }
-
-    void onQuit() {
-        frame_windows::Controller::get().onQuit(this);
-        PlayLayer::onQuit();
-    }
-
-    void onExit() override {
-        frame_windows::Controller::get().onExit(this);
-        PlayLayer::onExit();
-    }
-};
+    void updateAttempts() { if (frame_windows::Controller::get().skipAttempts(this)) return; PlayLayer::updateAttempts(); }
+    void resetLevel() override { auto& controller = frame_windows::Controller::get(); if (controller.probing()) return; const bool internal = controller.internalReset(); controller.beforeReset(this); PlayLayer::resetLevel(); controller.onReset(this, internal); }
+    void resetLevelFromStart() { auto& controller = frame_windows::Controller::get(); if (controller.probing()) return; const bool internal = controller.internalReset(); controller.beforeReset(this); PlayLayer::resetLevelFromStart(); controller.onReset(this, internal); }
+    void postUpdate(float dt) override { auto& controller = frame_windows::Controller::get(); if (!controller.batching()) PlayLayer::postUpdate(dt); controller.afterTick(this); }
+    void levelComplete() { auto& controller = frame_windows::Controller::get(); if (controller.probing()) { controller.probeDone(); return; } if (controller.completeLevel(this)) PlayLayer::levelComplete(); }
+    void pauseGame(bool unfocused) { frame_windows::Controller::get().pauseStart(this); PlayLayer::pauseGame(unfocused); }
+    void resume() { frame_windows::Controller::get().pauseEnd(this); PlayLayer::resume(); }
+    void onQuit() { frame_windows::Controller::get().onQuit(this); PlayLayer::onQuit(); }
+    void onExit() override { frame_windows::Controller::get().onExit(this); PlayLayer::onExit(); }
+}; 
