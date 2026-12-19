@@ -283,9 +283,12 @@ class $modify(FrameWindowsBaseGameLayer, GJBaseGameLayer) {
         auto& controller = frame_windows::Controller::get();
         const int result = GJBaseGameLayer::checkCollisions(player, dt, ignoreDamage);
         
-        // OPTIMIZATION: activeLayer is instant. PlayLayer::get() is slow.
-        if (!controller.probing() && controller.activeLayer(this)) {
-            controller.saveHist(static_cast<PlayLayer*>(this), player);
+        // Reverted to working version since activeLayer is private
+        if (!controller.probing()) {
+            auto* layer = PlayLayer::get();
+            if (layer && static_cast<GJBaseGameLayer*>(layer) == this) {
+                controller.saveHist(layer, player);
+            }
         }
         return result;
     }
