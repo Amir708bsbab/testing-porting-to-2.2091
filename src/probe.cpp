@@ -1,9 +1,13 @@
 #include "Controller.hpp"
+#include <chrono>
 
 using namespace geode::prelude;
 using namespace cocos2d;
 
 namespace frame_windows {
+
+// Global flag to signal when a scan exceeds the budget
+static bool g_scanTimedOut = false;
 
 SpriteBackup SpriteBackup::capture(cocos2d::CCSprite* sprite) {
     SpriteBackup state;
@@ -56,7 +60,6 @@ void GroundState::restore() const {
     ground2.restore();
     line.restore();
 }
-
 
 PlayerObject* Controller::newProbe(PlayLayer* layer) {
     if (!layer || !m_probeLayer) return nullptr;
@@ -130,7 +133,6 @@ void Controller::setupProbe(PlayLayer* layer) {
     m_lastHistFrame = {-1, -1};
     if (layer->m_player1) saveHist(layer, layer->m_player1);
     if (layer->m_player2) saveHist(layer, layer->m_player2);
-
 }
 
 void Controller::saveHist(PlayLayer* layer, PlayerObject* player) {
@@ -229,10 +231,15 @@ PathState Controller::runPath(
     std::int64_t stopAt,
     bool isBaseline
 ) {
+    g_scanTimedOut = false; // Reset timeout flag for this run
     PathState result;
     if (!layer || !m_probeLayer) return result;
     auto* probe = job.player1 ? m_probeP1 : m_probeP2;
     if (!probe) return result;
+
+    // Get budget from settings
+    int budget = Mod::get()->getSettingValue<int>("budget");
+    auto scanStart = std::chrono::steady_clock::now();
 
     const bool bufferedRing = ringBuffered(job);
     const bool cubePress = axis == ScanAxis::Press &&
@@ -441,6 +448,7 @@ PathState Controller::runPath(
         hardStop,
         source->frame + (cubePress ? kHoldLimit : kProbeLimit) + kPadding
     );
+    
     while (!m_probeDead && !m_probeDone && now < safetyStop) {
         ++now;
         m_probeAt = now;
@@ -523,6 +531,20 @@ PathState Controller::runPath(
             settledFrames = 0;
         }
         if (now >= hardStop) break;
+
+        // === BUDGET CHECK ===
+        // Check time every 16 simulation frames to avoid overhead
+        if (now % 16 == 0) {
+            auto elapsed = std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now() - scanStart
+            ).count();
+            if (elapsed > budget) {
+                g_scanTimedOut = true;
+                result.resolveFrame = now;
+                result.finalPosition = probe->getPosition();
+                break; // Exit loop early
+            }
+        }
     }
 
     result.activated = m_probeJumped;
@@ -531,7 +553,10 @@ PathState Controller::runPath(
     result.died = m_probeDead;
     result.deathFrame = m_probeDeath;
     result.deathObject = m_probeHit;
-    result.resolveFrame = result.died ? result.deathFrame : now;
+    // If we timed out, resolveFrame is already set to 'now'
+    if (!g_scanTimedOut) {
+        result.resolveFrame = result.died ? result.deathFrame : now;
+    }
     result.finalPosition = probe->getPosition();
     result.survivedHorizon = !result.died && result.activated &&
         (m_probeDone || stopAt < 0 || now >= stopAt);
@@ -626,6 +651,7 @@ bool Controller::pickCubeHold(PlayLayer* layer, ClickJob& job) {
         trial.holdReady = true;
         trial.holdSafe = false;
         const PathState result = runPath(layer, trial, ScanAxis::Press, 0, false, -1, false);
+        if (g_scanTimedOut) return false; // Abort if budget exceeded
         if (!sameJump(trial, result)) continue;
 
         const bool safe = !result.died;
@@ -715,6 +741,7 @@ bool Controller::checkRange(
         stop += offset;
     }
     PathState result = runPath(layer, job, axis, offset, false, stop, false);
+    if (g_scanTimedOut) return false; // Abort if budget exceeded
     return pathValid(job, baseline, result, axis);
 }
 
@@ -744,12 +771,14 @@ int Controller::scanDepth(
             probe = std::max(probe + 1, probe > maxDepth / 2 ? maxDepth : probe * 2);
             continue;
         }
+        if (g_scanTimedOut) return lo; // Abort if budget exceeded
 
         int hi = probe;
         while (hi - lo > 1) {
             const int mid = lo + (hi - lo) / 2;
             if (checkRange(layer, job, baseline, axis, earlier, mid, checks)) lo = mid;
             else hi = mid;
+            if (g_scanTimedOut) return lo; // Abort if budget exceeded
         }
         return lo;
     }
@@ -770,6 +799,7 @@ void Controller::scanRoute(
     hitLimit = false;
     const int maxWindow = windowMax();
     const int earlyPass = scanDepth(layer, job, baseline, axis, true, maxWindow, checks);
+    if (g_scanTimedOut) return; // Abort if budget exceeded
     int passed = 1 + earlyPass;
     if (passed > maxWindow) {
         hitLimit = true;
@@ -777,6 +807,7 @@ void Controller::scanRoute(
     }
     const int lateNeed = maxWindow - passed + 1;
     const int latePass = scanDepth(layer, job, baseline, axis, false, lateNeed, checks);
+    if (g_scanTimedOut) return; // Abort if budget exceeded
     passed += latePass;
     if (passed > maxWindow) {
         hitLimit = true;
@@ -804,6 +835,7 @@ bool Controller::scanClick(PlayLayer* layer, ClickJob& job) {
 
     if (!job.pressDone && job.try_holding && !job.holdReady) {
         pickCubeHold(layer, job);
+        if (g_scanTimedOut) return false; // Abort if budget exceeded
         if (!job.holdSafe) {
             job.needsRelease = true;
             if (!canRelease) return false;
@@ -820,6 +852,8 @@ bool Controller::scanClick(PlayLayer* layer, ClickJob& job) {
 
     auto baselineAxis = measurePress ? ScanAxis::Press : ScanAxis::Release;
     auto baseline = runPath(layer, job, baselineAxis, 0, false, -1, true);
+    if (g_scanTimedOut) return false; // Abort if budget exceeded
+    
     const bool validBaseline = sameJump(job, baseline) && baseline.resolveFrame >= 0;
     if (measurePress && job.try_holding && (!validBaseline || baseline.died)) {
         ++job.baseFailures;
@@ -831,6 +865,7 @@ bool Controller::scanClick(PlayLayer* layer, ClickJob& job) {
         job.try_holding = false;
         baselineAxis = ScanAxis::Press;
         baseline = runPath(layer, job, baselineAxis, 0, false, -1, true);
+        if (g_scanTimedOut) return false; // Abort if budget exceeded
     }
 
     if (!sameJump(job, baseline) || baseline.resolveFrame < 0) {
@@ -850,6 +885,7 @@ bool Controller::scanClick(PlayLayer* layer, ClickJob& job) {
             layer, job, ScanAxis::Press, 0, true,
             baseline.deathFrame + extra, false
         );
+        if (g_scanTimedOut) return false; // Abort if budget exceeded
         if (noJump.started && !job.try_holding) {
             if (!noJump.died) {
                 skipped = true;
@@ -872,10 +908,11 @@ bool Controller::scanClick(PlayLayer* layer, ClickJob& job) {
 
     if (measurePress && !skipped) {
         scanRoute(layer, job, baseline, ScanAxis::Press, pressWindow, pressChecks, pressOver);
+        if (g_scanTimedOut) return false; // Abort if budget exceeded
     }
     if (measureRelease && !ignoreRelease) {
-        
         scanRoute(layer, job, baseline, ScanAxis::Release, releaseWindow, releaseChecks, releaseOver);
+        if (g_scanTimedOut) return false; // Abort if budget exceeded
     }
 
     const bool showPress = measurePress && (
@@ -895,4 +932,4 @@ bool Controller::scanClick(PlayLayer* layer, ClickJob& job) {
     return true;
 }
 
-}
+} 
